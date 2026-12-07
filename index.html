@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +7,11 @@
   <title>Engagement Invitation</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="front-background.jpeg">
+  <link rel="preload" as="image" href="front-background.jpeg" fetchpriority="high">
   <link rel="preload" as="image" href="inner-background.jpeg">
+
   <style>
     * {
       margin: 0;
@@ -23,38 +26,50 @@
       --dark: #f8f3e6;
     }
 
+    html {
+      min-height: 100%;
+      background: #e8dfd2;
+    }
+
     body {
       min-height: 100vh;
       min-height: 100svh;
+      min-height: 100dvh;
       background: #e8dfd2;
       display: flex;
       justify-content: center;
       align-items: center;
       font-family: "Cormorant Garamond", serif;
       overflow-x: hidden;
+      padding: max(10px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
     }
 
     /* MAIN CARD */
 
     .scene {
-    perspective: 1800px;
-    width: min(92vw, 420px);
-    position: relative;
+      perspective: 1800px;
+      width: min(92vw, 420px);
+      position: relative;
+      opacity: 1;
+      visibility: visible;
+      margin: auto;
+    }
 
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.4s ease;
-}
+    /* Fit the card on short mobile screens */
+    @supports (height: 100dvh) {
+      .scene {
+        width: min(92vw, 420px, calc(88dvh * 9 / 16));
+      }
+    }
 
-.scene.is-ready {
-    opacity: 1;
-    visibility: visible;
-}
     .book {
       position: relative;
       width: 100%;
       aspect-ratio: 9 / 16;
+      max-height: 88vh;
       max-height: 88svh;
+      max-height: 88dvh;
+      -webkit-transform-style: preserve-3d;
       transform-style: preserve-3d;
       box-shadow: 0 25px 60px #49342e35;
       background: var(--ivory);
@@ -70,15 +85,14 @@
     }
 
     .inside-background {
-    position: absolute;
-    inset: 0;
-    background-color: var(--ivory);
-    background-image: url("inner-background.jpeg");
-    background-position: center;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    pointer-events: none;
-}
+      position: absolute;
+      inset: 0;
+      background-color: var(--ivory);
+      background-image: url("inner-background.jpeg");
+      background-position: center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
 
     /* TEXT SCROLLS, BACKGROUND STAYS STILL */
 
@@ -196,36 +210,37 @@
     /* FRONT COVER */
 
     .cover {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    -webkit-transform-style: preserve-3d;
-    transform: translateZ(0);
-    -webkit-backface-visibility: hidden;
-    transition: transform 1.8s cubic-bezier(.65, 0, .35, 1);
-    cursor: pointer;
-    will-change: transform;
-}
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      -webkit-transform: rotateY(0deg);
+      transform: rotateY(0deg);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transition: -webkit-transform 1.8s cubic-bezier(.65, 0, .35, 1);
+      transition: transform 1.8s cubic-bezier(.65, 0, .35, 1);
+      cursor: pointer;
+    }
 
     .cover-front {
-    position: absolute;
-    inset: 0;
-    background-color: var(--ivory);
-    background-image: url("front-background.jpeg");
-    background-position: center;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 12% 8%;
-}
+      position: absolute;
+      inset: 0;
+      background-color: var(--ivory);
+      background-image: url("front-background.jpeg");
+      background-position: center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12% 8%;
+    }
 
     .cover-title {
       font-size: clamp(25px, 8vw, 38px);
@@ -269,16 +284,18 @@
     }
 
     .cover-back {
-    position: absolute;
-    inset: 0;
-    background: var(--ivory);
-    transform: rotateY(180deg);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
+      position: absolute;
+      inset: 0;
+      background: var(--ivory);
+      transform: rotateY(180deg);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
     /* OPEN ANIMATION */
 
     .book.open .cover {
+      -webkit-transform: rotateY(-175deg);
       transform: rotateY(-175deg);
       pointer-events: none;
     }
@@ -305,7 +322,7 @@
       display: block;
     }
 
-    /* Golden sparkle animation */
+    /* GOLDEN SPARKLE ANIMATION */
 
     .sparkle-layer {
       position: absolute;
@@ -327,8 +344,6 @@
       opacity: 0;
       animation: sparkleTwinkle 3s ease-in-out infinite;
     }
-
-    /* Sparkle positions */
 
     .s1 {
       top: 15%;
@@ -378,8 +393,6 @@
       animation-delay: 2.2s;
     }
 
-    /* Soft twinkling */
-
     @keyframes sparkleTwinkle {
       0%, 100% {
         opacity: 0;
@@ -392,7 +405,7 @@
       }
     }
 
-    /* Respect reduced-motion settings */
+    /* RESPECT REDUCED-MOTION SETTINGS */
 
     @media (prefers-reduced-motion: reduce) {
       .sparkle {
@@ -409,19 +422,79 @@
       }
 
       .scene {
-        width: 94vw;
+        width: min(94vw, 420px);
+      }
+
+      @supports (height: 100dvh) {
+        .scene {
+          width: min(94vw, 420px, calc(86dvh * 9 / 16));
+        }
       }
 
       .book {
+        max-height: 86vh;
         max-height: 86svh;
+        max-height: 86dvh;
       }
 
       .invitation-content {
-        padding-top: 6%;
+        padding: 6% 7% 45%;
       }
 
       .cover-title {
-        margin-top: 30%;
+        margin-top: 25%;
+      }
+
+      .countdown {
+        gap: clamp(3px, 1.5vw, 6px);
+      }
+
+      .countdown-item {
+        width: clamp(52px, 15vw, 60px);
+      }
+
+      .countdown-item span {
+        font-size: clamp(22px, 7vw, 27px);
+      }
+
+      .details {
+        overflow-wrap: anywhere;
+      }
+
+      button, a {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+    }
+
+    @media (max-height: 700px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .scene {
+        width: min(92vw, 420px);
+        margin: 8px auto;
+      }
+
+      @supports (height: 100dvh) {
+        .scene {
+          width: min(92vw, 420px, calc(94dvh * 9 / 16));
+        }
+      }
+
+      .book {
+        max-height: 94vh;
+        max-height: 94svh;
+        max-height: 94dvh;
+      }
+
+      .cover-title {
+        margin-top: 14%;
+      }
+
+      .open-button {
+        margin-top: 16px;
       }
     }
 
@@ -500,43 +573,43 @@
     }
 
     .reveal-date {
-    border: 1px solid var(--gold);
-    background: transparent;
-    color: var(--burgundy);
-    padding: 12px 24px;
-    margin: 12px auto;
-    font-family: "Cormorant Garamond", serif;
-    font-size: 18px;
-    letter-spacing: 1px;
-    cursor: pointer;
-    border-radius: 30px;
-    transition: 0.4s ease;
-}
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--burgundy);
+      padding: 12px 24px;
+      margin: 12px auto;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 30px;
+      transition: 0.4s ease;
+    }
 
-.reveal-date:hover {
-    background: var(--gold);
-    color: white;
-}
+    .reveal-date:hover {
+      background: var(--gold);
+      color: white;
+    }
 
-.date-hidden {
-    display: none;
-    animation: dateReveal 1s ease forwards;
-}
+    .date-hidden {
+      display: none;
+      animation: dateReveal 1s ease forwards;
+    }
 
-.date-hidden.show {
-    display: block;
-}
+    .date-hidden.show {
+      display: block;
+    }
 
-@keyframes dateReveal {
-    from {
+    @keyframes dateReveal {
+      from {
         opacity: 0;
         transform: translateY(12px);
-    }
-    to {
+      }
+      to {
         opacity: 1;
         transform: translateY(0);
+      }
     }
-}
 
     @media (prefers-reduced-motion: reduce) {
       .cover {
@@ -602,15 +675,15 @@
 
           <div class="details">
 
-            <button class="reveal-date" id="revealDate"
-        onclick="revealSpecialDate()">
-    ✧ Tap to Reveal Date ✧
-</button>
+            <button class="reveal-date" id="revealDate" type="button"
+              onclick="revealSpecialDate()">
+              ✧ Tap to Reveal Date ✧
+            </button>
 
-<div class="date-hidden" id="specialDate">
-    <strong>Wednesday</strong>
-    16 December 2026
-</div>
+            <div class="date-hidden" id="specialDate">
+              <strong>Wednesday</strong>
+              16 December 2026
+            </div>
 
             <strong style="margin-top: 12px;">
               6:30 PM onwards
@@ -711,7 +784,7 @@
             Afiya
           </div>
 
-          <button class="open-button" onclick="openInvitation(event)">
+          <button class="open-button" type="button" onclick="openInvitation(event)">
             Open Invitation
           </button>
 
@@ -723,13 +796,13 @@
 
     </div>
 
-    <button class="music-button" id="musicButton" onclick="toggleMusic()">
+    <button class="music-button" id="musicButton" type="button" onclick="toggleMusic()">
       ♫ Play Music
     </button>
   </div>
 
   <!-- OPTIONAL BACKGROUND MUSIC -->
-  <audio id="weddingAudio" loop>
+  <audio id="weddingAudio" loop playsinline preload="none">
     <source src="music.mp4" type="audio/mp4">
   </audio>
 
@@ -779,6 +852,8 @@
       const difference = engagementDate - Date.now();
       const countdown = document.getElementById("countdown");
 
+      if (!countdown) return;
+
       if (difference <= 0) {
         countdown.textContent = "Our special day has arrived! 🤍";
         return;
@@ -798,48 +873,13 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // Wait for invitation images and fonts before showing the page
+    function revealSpecialDate() {
+      const date = document.getElementById("specialDate");
+      const button = document.getElementById("revealDate");
 
-function waitForImage(src) {
-    return new Promise(resolve => {
-        const img = new Image();
-
-        img.onload = () => {
-            if (img.decode) {
-                img.decode().then(resolve).catch(resolve);
-            } else {
-                resolve();
-            }
-        };
-
-        img.onerror = resolve;
-        img.src = src;
-
-        if (img.complete && img.naturalWidth > 0) {
-            if (img.decode) {
-                img.decode().then(resolve).catch(resolve);
-            } else {
-                resolve();
-            }
-        }
-    });
-}
-
-Promise.all([
-    waitForImage("front-background.jpeg"),
-    waitForImage("inner-background.jpeg"),
-    document.fonts ? document.fonts.ready : Promise.resolve()
-]).then(() => {
-    document.querySelector(".scene").classList.add("is-ready");
-});
-
-function revealSpecialDate() {
-    const date = document.getElementById("specialDate");
-    const button = document.getElementById("revealDate");
-
-    date.classList.add("show");
-    button.style.display = "none";
-}
+      date.classList.add("show");
+      button.style.display = "none";
+    }
   </script>
 
 </body>
